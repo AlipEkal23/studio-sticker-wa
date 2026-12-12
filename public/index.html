@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111417">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Studio Sticker">
+    <title>Studio Sticker &amp; Audio WhatsApp</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/favicon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <a class="skip-link" href="#mainContent">Langkau ke ruang kerja</a>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand-group">
+                <svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"></rect>
+                    <polygon points="10,8 10,16 16,12" fill="currentColor"></polygon>
+                </svg>
+                <div>
+                    <h1 class="brand-title">Studio Sticker &amp; Audio</h1>
+                    <p class="brand-sub">Potong petak sendiri, jadikan Sound Sticker atau MP3</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <a id="openFullScreenLink" class="secondary-btn" href="/" target="_blank" rel="noopener" hidden>
+                    Buka Skrin Penuh Telefon
+                </a>
+                <button type="button" id="waToggleBtn" class="status-pill" aria-expanded="false" aria-controls="waDrawer">
+                    <span id="waDot" class="status-dot is-offline" aria-hidden="true"></span>
+                    <span id="waStatusLabel">Menyemak WhatsApp...</span>
+                </button>
+                <button type="button" id="themeToggleBtn" class="icon-text-btn" aria-label="Tukar tema gelap atau cerah">
+                    <span id="themeToggleText">Cerah</span>
+                </button>
+            </div>
+        </div>
+
+        <section id="pinBanner" class="pin-banner" hidden aria-label="Pengesahan PIN">
+            <div class="pin-inner">
+                <label for="pinInput" class="pin-label">PIN Keselamatan Studio:</label>
+                <div class="pin-controls">
+                    <input type="password" id="pinInput" class="text-input" autocomplete="current-password" placeholder="Masukkan APP_PIN">
+                    <button type="button" id="savePinBtn" class="secondary-btn">Simpan PIN</button>
+                </div>
+                <span id="pinSavedHint" class="field-hint" role="status" aria-live="polite"></span>
+            </div>
+        </section>
+
+        <section id="waDrawer" class="wa-drawer" hidden aria-labelledby="waDrawerTitle">
+            <div class="wa-drawer-inner">
+                <div class="wa-drawer-head">
+                    <div>
+                        <h2 id="waDrawerTitle" class="section-title">Sambungan Akaun WhatsApp</h2>
+                        <p id="waAccountSummary" class="muted-copy">Sticker akan dihantar terus ke ruang Message Yourself anda.</p>
+                    </div>
+                    <button type="button" id="closeWaDrawerBtn" class="secondary-btn">Tutup Panel</button>
+                </div>
+
+                <div class="wa-grid">
+                    <div class="wa-box">
+                        <h3 class="sub-heading">Pilihan 1: Kod Pairing 8-Digit (Tanpa Scan)</h3>
+                        <p class="muted-copy">Sesuai jika anda buka laman ini terus dari telefon yang sama.</p>
+                        <label for="phoneInput" class="field-label">Nombor Telefon WhatsApp (contoh: 601116430239)</label>
+                        <div class="inline-form">
+                            <input type="tel" id="phoneInput" class="text-input" inputmode="numeric" placeholder="601116430239">
+                            <button type="button" id="pairBtn" class="primary-btn">Dapatkan Kod</button>
+                        </div>
+                        <div id="pairingCodeBox" class="pairing-code-box" hidden role="status" aria-live="polite">
+                            <span class="field-label">Buka WhatsApp -&gt; Linked Devices -&gt; Link with phone number, dan masukkan kod ini:</span>
+                            <div class="inline-form">
+                                <strong id="pairingCodeValue" class="pairing-code-text">----</strong>
+                                <button type="button" id="copyPairCodeBtn" class="secondary-btn">Salin Kod</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wa-box">
+                        <h3 class="sub-heading">Pilihan 2: Imbas Kod QR</h3>
+                        <div id="qrContainer" class="qr-container" role="region" aria-live="polite">
+                            <p class="muted-copy">Menyediakan Kod QR WhatsApp...</p>
+                        </div>
+                        <div class="wa-btn-row">
+                            <button type="button" id="reconnectWaBtn" class="secondary-btn">Muat Semula Sambungan</button>
+                            <button type="button" id="logoutWaBtn" class="danger-btn">Reset Sesi &amp; QR Baharu</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </header>
+
+    <main id="mainContent" class="workspace">
+        <div class="workspace-grid">
+            <section class="stage-column" aria-labelledby="stageHeading">
+                <div class="panel-card">
+                    <div class="card-header-row">
+                        <h2 id="stageHeading" class="section-title">1. Pilih &amp; Laras Petak Media</h2>
+                        <label for="fileInput" id="changeFileLabel" class="secondary-btn file-trigger-label">
+                            Pilih Fail Lain
+                        </label>
+                    </div>
+
+                    <input type="file" id="fileInput" class="sr-only" accept="video/*,image/*,audio/*,.mp4,.mov,.webm,.mkv,.webp,.jpg,.jpeg,.png,.mp3,.ogg,.m4a">
+
+                    <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Klik atau lepaskan fail video atau gambar di sini">
+                        <svg class="upload-icon" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                            <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <p class="drop-title">Pilih atau campak Video / Gambar mentah di sini</p>
+                        <p class="muted-copy">Tak perlu potong siap-siap. Anda boleh geser dan zum terus dalam petak di bawah.</p>
+                    </div>
+
+                    <div id="editorArea" class="editor-area" hidden>
+                        <div class="file-meta-bar">
+                            <span id="fileNameBadge" class="meta-badge">fail.mp4</span>
+                            <span id="fileDimBadge" class="meta-badge">0 x 0</span>
+                        </div>
+
+                        <div id="cropStageWrap" class="crop-stage-wrap">
+                            <div id="cropViewport" class="crop-viewport" tabindex="0" role="group" aria-label="Pentas potong petak 1 nisbah 1. Geser dengan jari atau tetikus, atau guna kekunci anak panah untuk menggerakkan kedudukan.">
+                                <video id="previewVideo" class="stage-media" playsinline muted loop hidden></video>
+                                <img id="previewImage" class="stage-media" alt="Pratonton gambar untuk dipotong" hidden>
+                                <div class="crop-grid-overlay" aria-hidden="true">
+                                    <span class="grid-line v1"></span>
+                                    <span class="grid-line v2"></span>
+                                    <span class="grid-line h1"></span>
+                                    <span class="grid-line h2"></span>
+                                </div>
+                            </div>
+                            <p id="cropHintText" class="field-hint">Geser dengan 1 jari atau cubit 2 jari (pinch) untuk zum masuk dan keluar seperti galeri telefon.</p>
+                        </div>
+
+                        <div id="audioOnlyNotice" class="audio-only-box" hidden>
+                            <p class="drop-title">Fail Audio Dikesan</p>
+                            <p class="muted-copy">Fail ini tiada visual video, sedia ditukar terus kepada MP3 jernih.</p>
+                        </div>
+
+                        <div id="cropControlsGroup" class="controls-stack">
+                            <div id="fitModeRow" class="fit-mode-row" role="radiogroup" aria-label="Cara muatkan petak">
+                                <button type="button" id="modeCropBtn" class="seg-btn is-active" role="radio" aria-checked="true">
+                                    Isi Petak (Crop Sendiri)
+                                </button>
+                                <button type="button" id="modeFitBtn" class="seg-btn" role="radio" aria-checked="false">
+                                    Muat Penuh (Jangan Potong)
+                                </button>
+                            </div>
+
+                            <div id="statusRatioRow" class="status-ratio-row" role="radiogroup" aria-label="Nisbah skrin Video Status HD" hidden>
+                                <button type="button" class="seg-btn ratio-btn is-active" data-ratio="original" role="radio" aria-checked="true">
+                                    Asal
+                                </button>
+                                <button type="button" class="seg-btn ratio-btn" data-ratio="9:16" role="radio" aria-checked="false">
+                                    9:16
+                                </button>
+                                <button type="button" class="seg-btn ratio-btn" data-ratio="4:3" role="radio" aria-checked="false">
+                                    4:3
+                                </button>
+                                <button type="button" class="seg-btn ratio-btn" data-ratio="16:9" role="radio" aria-checked="false">
+                                    16:9
+                                </button>
+                            </div>
+
+                            <div id="autoCropBar" class="auto-crop-bar" hidden>
+                                <button type="button" id="autoStripBlackBtn" class="btn btn-secondary btn-full">
+                                    Buang Kotak Hitam Automatik (Ikut Saiz Video Sebenar)
+                                </button>
+                            </div>
+
+                            <div id="zoomRow" class="slider-row">
+                                <div class="slider-label-line">
+                                    <label for="zoomRange" class="field-label">Zum Video / Gambar (Boleh Cubit 2 Jari)</label>
+                                    <span id="zoomValueText" class="mono-val">1.00x</span>
+                                </div>
+                                <div class="zoom-inline">
+                                    <input type="range" id="zoomRange" class="range-input" min="1" max="3" step="0.02" value="1">
+                                    <button type="button" id="resetCropBtn" class="secondary-btn">Tengah Semula</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="trimControlsGroup" class="controls-stack trim-box" hidden>
+                            <div class="trim-header">
+                                <span class="field-label">Potong Masa Video / Audio</span>
+                                <span id="durationBadge" class="meta-badge accent-badge">Durasi: 0.0s</span>
+                            </div>
+
+                            <div class="Playback-row">
+                                <button type="button" id="playPauseBtn" class="secondary-btn">Jeda Video</button>
+                                <button type="button" id="muteToggleBtn" class="secondary-btn">Hidupkan Bunyi</button>
+                            </div>
+
+                            <div class="slider-row">
+                                <div class="slider-label-line">
+                                    <label for="startRange" class="field-label">Mula (saat)</label>
+                                    <span id="startValText" class="mono-val">0.0s</span>
+                                </div>
+                                <input type="range" id="startRange" class="range-input" min="0" max="20" step="0.1" value="0">
+                            </div>
+
+                            <div class="slider-row">
+                                <div class="slider-label-line">
+                                    <label for="endRange" class="field-label">Tamat (saat)</label>
+                                    <span id="endValText" class="mono-val">10.0s</span>
+                                </div>
+                                <input type="range" id="endRange" class="range-input" min="0.5" max="20" step="0.1" value="10">
+                            </div>
+
+                            <p id="trimLimitHint" class="field-hint">Had maksimum Sound Sticker WhatsApp ialah 20 saat.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="inspector-column" aria-labelledby="modeHeading">
+                <div class="panel-card">
+                    <h2 id="modeHeading" class="section-title">2. Pilih Hasil &amp; Hantar</h2>
+
+                    <div class="mode-list" role="radiogroup" aria-label="Jenis hasil tukaran">
+                        <button type="button" class="mode-card is-selected" data-mode="sound_sticker" role="radio" aria-checked="true">
+                            <span class="mode-title">Sound Sticker WhatsApp</span>
+                            <span class="mode-desc">Sticker bergerak 512x512 lancar + butang bunyi terus ke WhatsApp anda</span>
+                        </button>
+
+                        <button type="button" class="mode-card" data-mode="image_sticker" role="radio" aria-checked="false">
+                            <span class="mode-title">Sticker Gambar WhatsApp</span>
+                            <span class="mode-desc">Sticker gambar statik 512x512 tajam terus ke WhatsApp anda</span>
+                        </button>
+
+                        <button type="button" class="mode-card" data-mode="status_hd" role="radio" aria-checked="false">
+                            <span class="mode-title">Video Status HD (1080p / 60fps)</span>
+                            <span class="mode-desc">Hantar video HD tanpa pecah ke WhatsApp anda. Lepas tu cuma tekan Forward ke My Status</span>
+                        </button>
+
+                        <button type="button" class="mode-card" data-mode="mp3" role="radio" aria-checked="false">
+                            <span class="mode-title">Audio MP3 Jernih</span>
+                            <span class="mode-desc">Ekstrak bunyi MP3 128kbps untuk muat turun ke telefon atau laptop</span>
+                        </button>
+
+                        <button type="button" class="mode-card" data-mode="hd_image" role="radio" aria-checked="false">
+                            <span class="mode-title">Gambar HD 1024px</span>
+                            <span class="mode-desc">Simpan potongan gambar atau sticker WebP sebagai fail JPEG jelas</span>
+                        </button>
+                    </div>
+
+                    <div id="stickerAuthorGroup" class="author-box">
+                        <label for="stickerAuthorInput" class="field-label">Nama Pada Sticker (Pilihan)</label>
+                        <div class="inline-form">
+                            <input type="text" id="stickerAuthorInput" class="text-input" maxlength="60" placeholder="Kosongkan = Alif Ekal">
+                            <button type="button" id="clearAuthorBtn" class="secondary-btn">Kosongkan</button>
+                        </div>
+                        <p class="field-hint">Isi nama rakan Threads anda supaya keluar pada sticker. Jika dibiarkan kosong, nama automatik ialah <strong>Alif Ekal</strong>.</p>
+                    </div>
+
+                    <div id="mp3WaOptionRow" class="checkbox-row" hidden>
+                        <input type="checkbox" id="mp3SendWaCheck" class="checkbox-input">
+                        <label for="mp3SendWaCheck" class="checkbox-label">Hantar juga fail MP3 ini ke WhatsApp saya</label>
+                    </div>
+
+                    <button type="button" id="processBtn" class="primary-btn submit-btn" disabled>
+                        Sila Pilih Video atau Gambar Dahulu
+                    </button>
+
+                    <div id="loadingBox" class="status-box" hidden role="status" aria-live="polite">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <div>
+                            <strong id="loadingTitle">Sedang memproses media...</strong>
+                            <p id="loadingTimer" class="muted-copy">Masa berlalu: 0.0 saat</p>
+                        </div>
+                    </div>
+
+                    <section id="resultPanel" class="result-panel" hidden aria-labelledby="resultTitle">
+                        <h3 id="resultTitle" class="sub-heading">Siap Diproses</h3>
+                        <p id="resultSummary" class="result-summary"></p>
+
+                        <div id="resultMediaPreview" class="result-preview"></div>
+
+                        <div class="result-actions">
+                            <a id="downloadResultLink" class="primary-btn download-link" href="#" download hidden>
+                                Muat Turun Fail
+                            </a>
+                        </div>
+                    </section>
+
+                    <section id="errorPanel" class="error-panel" hidden role="alert" aria-live="assertive" aria-labelledby="errorHeading">
+                        <div class="error-top-row">
+                            <div>
+                                <span id="errorCodeBadge" class="error-code-badge">ERR-UNKNOWN</span>
+                                <h3 id="errorHeading" class="error-title">Ralat Semasa Memproses</h3>
+                            </div>
+                            <button type="button" id="copyErrorBtn" class="copy-error-btn">
+                                Salin Ralat (Copy Error)
+                            </button>
+                        </div>
+                        <p id="errorUserMessage" class="error-message"></p>
+                        <p class="error-help-note">Klik butang Salin Ralat di atas dan tampal terus kepada pembantu AI supaya punca sebenar dapat dibaiki segera.</p>
+                        <pre id="errorDetailsPre" class="error-pre"></pre>
+                    </section>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Studio Peribadi Sticker &amp; Audio WhatsApp. Mod Senyap Chat aktif: bot tidak akan membalas sebarang mesej dalam perbualan WhatsApp anda.</p>
+    </footer>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>

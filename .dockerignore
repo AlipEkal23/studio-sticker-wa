@@ -1,0 +1,9 @@
+node_modules
+sesi_login
+.git
+.superpowers
+docs
+tests
+*.log
+log_*.txt
+_test_*

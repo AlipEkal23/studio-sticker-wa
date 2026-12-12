@@ -1,0 +1,18 @@
+{
+  "name": "Studio Sticker & Audio WhatsApp",
+  "short_name": "Studio Sticker",
+  "description": "Potong video atau gambar sendiri dan hantar Sound Sticker terus ke WhatsApp 24 jam.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111417",
+  "theme_color": "#111417",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
